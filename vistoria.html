@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vistoria de Imóvel</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green:  #2a6140;
+  --green2: #1c4a2e;
+  --glight: #d8eede;
+  --bg:     #eaede6;
+  --card:   #ffffff;
+  --surf:   #f4f7f2;
+  --surf2:  #e8ede4;
+  --border: #d0d9cb;
+  --text:   #1a201c;
+  --muted:  #5e6e61;
+  --light:  #9aaa9c;
+  --danger: #c0392b;
+  --warn-bg:#fffbeb;
+  --warn-br:#f59e0b;
+  --warn-tx:#78350f;
+  --r:      10px;
+  --sh:     0 1px 8px rgba(20,50,30,.07);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  padding-bottom: 80px;
+}
+
+/* HEADER */
+header {
+  background: linear-gradient(140deg, #1a3d28, #2a6140 60%, #3d8458);
+  color: #fff;
+  padding: 32px 20px 28px;
+  text-align: center;
+  position: relative; overflow: hidden;
+}
+header::before {
+  content:''; position:absolute; border-radius:50%;
+  width:200px; height:200px; top:-60px; right:-60px;
+  background:rgba(255,255,255,.04);
+}
+.h-ico { font-size:1.8rem; margin-bottom:7px; position:relative; z-index:1; }
+header h1 {
+  font-family:'Playfair Display',serif; font-size:1.55rem;
+  font-weight:600; position:relative; z-index:1;
+}
+header p { margin-top:4px; font-size:.8rem; opacity:.6; font-weight:300; position:relative; z-index:1; }
+
+.prog-wrap { margin-top:16px; position:relative; z-index:1; }
+.prog-bar  { background:rgba(255,255,255,.18); height:4px; border-radius:2px; overflow:hidden; }
+.prog-fill { height:100%; background:#5dba7e; border-radius:2px; transition:width .4s; width:0%; }
+.prog-lbl  { margin-top:4px; font-size:.7rem; opacity:.55; text-align:right; }
+
+/* WRAP */
+.wrap { max-width:560px; margin:0 auto; padding:0 14px; }
+
+/* CARD */
+.card {
+  background:var(--card); border-radius:var(--r);
+  margin-top:14px; border:1px solid var(--border); box-shadow:var(--sh); overflow:hidden;
+}
+.card-head {
+  padding:13px 18px; border-bottom:1px solid var(--border);
+  background:var(--surf); display:flex; align-items:center; gap:10px;
+}
+.card-num {
+  background:var(--green); color:#fff;
+  width:26px; height:26px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:.68rem; font-weight:700; flex-shrink:0;
+}
+.card-head h2 {
+  font-family:'Playfair Display',serif; font-size:.98rem; font-weight:600; flex:1;
+}
+.card-body { padding:18px; display:flex; flex-direction:column; gap:14px; }
+
+/* FIELD */
+.field { display:flex; flex-direction:column; gap:5px; }
+.field label {
+  font-size:.7rem; font-weight:700; color:var(--muted);
+  text-transform:uppercase; letter-spacing:.06em;
+}
+.req { color:var(--danger); margin-left:2px; }
+.field input, .field select, .field textarea {
+  width:100%; padding:11px 13px;
+  border:1.5px solid var(--border); border-radius:var(--r);
+  font-family:'Inter',sans-serif; font-size:.93rem;
+  color:var(--text); background:var(--surf);
+  transition:border-color .2s, box-shadow .2s;
+  -webkit-appearance:none;
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+  outline:none; border-color:var(--green); background:#fff;
+  box-shadow:0 0 0 3px rgba(42,97,64,.09);
+}
+.field textarea { resize:vertical; min-height:68px; line-height:1.5; }
+
+.g2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+/* PILLS simples */
+.pills { display:flex; flex-wrap:wrap; gap:7px; }
+.pills input[type="radio"] { display:none; }
+.pills label {
+  padding:7px 15px; border:1.5px solid var(--border); border-radius:30px;
+  cursor:pointer; font-size:.84rem; font-weight:500;
+  color:var(--muted); background:var(--surf); user-select:none; transition:all .14s;
+}
+.pills label:hover { border-color:var(--green); color:var(--green); }
+.pills input:checked + label {
+  background:var(--green); color:#fff; border-color:var(--green);
+  box-shadow:0 2px 6px rgba(42,97,64,.2);
+}
+
+/* PILLS estado */
+.ep input[type="radio"] { display:none; }
+.ep { display:flex; gap:6px; flex-wrap:nowrap; }
+.ep label {
+  padding:6px 12px; border-radius:30px; cursor:pointer;
+  font-size:.8rem; font-weight:600; white-space:nowrap;
+  border:1.5px solid var(--border); color:var(--muted);
+  background:var(--surf); user-select:none; transition:all .14s;
+}
+.ep input[value="Ótimo"]:checked   + label { background:#d1fae5; border-color:#34d399; color:#065f46; }
+.ep input[value="Bom"]:checked     + label { background:#dbeafe; border-color:#60a5fa; color:#1e40af; }
+.ep input[value="Regular"]:checked + label { background:#fef3c7; border-color:#fbbf24; color:#92400e; }
+.ep input[value="Ruim"]:checked    + label { background:#fee2e2; border-color:#f87171; color:#991b1b; }
+.ep input[value="N/A"]:checked     + label { background:#f3f4f6; border-color:#d1d5db; color:#6b7280; }
+
+/* ITEM ROW — mobile first */
+.item-row {
+  padding:11px 0;
+  border-bottom:1px solid var(--border);
+  display:flex; flex-direction:column; gap:7px;
+}
+.item-row:last-of-type { border-bottom:none; }
+
+.item-top {
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+}
+
+.item-name { font-size:.88rem; font-weight:600; color:var(--text); }
+
+/* badge funcionando */
+.func-badge { display:flex; gap:5px; flex-shrink:0; }
+.func-badge input[type="radio"] { display:none; }
+.func-badge label {
+  padding:4px 10px; border-radius:20px; cursor:pointer;
+  font-size:.74rem; font-weight:600;
+  border:1.5px solid var(--border); color:var(--light);
+  background:var(--surf); user-select:none; transition:all .14s;
+}
+.func-badge input[value="Sim"]:checked + label { background:#d1fae5; border-color:#34d399; color:#065f46; }
+.func-badge input[value="Não"]:checked + label { background:#fee2e2; border-color:#f87171; color:#991b1b; }
+
+/* qtd janelas */
+.qtd-wrap { display:flex; align-items:center; gap:6px; flex-shrink:0; }
+.qtd-wrap input[type="number"] {
+  width:50px; padding:5px 7px; border:1.5px solid var(--border);
+  border-radius:6px; font-size:.84rem; text-align:center;
+  font-family:'Inter',sans-serif; background:var(--surf);
+  -webkit-appearance:none;
+}
+.qtd-wrap span { font-size:.74rem; color:var(--light); }
+
+/* grupo label dentro do cômodo */
+.grupo-sep {
+  font-size:.68rem; font-weight:700; color:var(--light);
+  text-transform:uppercase; letter-spacing:.07em;
+  padding:8px 0 2px; border-top:1px solid var(--border);
+  margin-top:4px;
+}
+.grupo-sep:first-child { border-top:none; padding-top:0; }
+
+/* CÔMODO */
+.comodo-list { display:flex; flex-direction:column; gap:10px; }
+
+.cblock {
+  border:1px solid var(--border); border-radius:var(--r);
+  overflow:hidden; box-shadow:var(--sh); animation:fadeUp .2s ease;
+}
+
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(6px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+.ctitle {
+  background:linear-gradient(90deg, var(--surf2), var(--surf));
+  padding:10px 14px; font-size:.85rem; font-weight:700;
+  color:var(--green2); border-bottom:1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between;
+}
+
+.cinner { padding:14px 16px; display:flex; flex-direction:column; gap:0; }
+
+.btn-rm {
+  background:none; border:none; cursor:pointer;
+  color:var(--danger); font-size:.75rem; font-weight:600;
+  opacity:.5; padding:3px 7px; border-radius:4px; transition:all .15s;
+}
+.btn-rm:hover { opacity:1; background:#fef2f2; }
+
+/* CFIXED */
+.cfixed {
+  border:1px solid var(--border); border-radius:var(--r);
+  overflow:hidden; margin-bottom:10px; box-shadow:var(--sh);
+}
+
+/* GLABEL */
+.glabel {
+  font-size:.7rem; font-weight:700; color:var(--muted);
+  text-transform:uppercase; letter-spacing:.07em;
+  margin-bottom:8px; display:flex; align-items:center; gap:8px;
+}
+.glabel::after { content:''; flex:1; height:1px; background:var(--border); }
+
+hr.div { border:none; border-top:1px solid var(--border); margin:2px 0 16px; }
+
+.btn-add {
+  display:flex; align-items:center; justify-content:center; gap:6px;
+  width:100%; padding:11px;
+  border:2px dashed var(--green); border-radius:var(--r);
+  background:transparent; color:var(--green);
+  font-family:'Inter',sans-serif; font-size:.86rem; font-weight:600;
+  cursor:pointer; transition:all .2s; margin-top:6px;
+}
+.btn-add:hover { background:var(--glight); }
+
+/* EQUIPAMENTOS */
+.equip-item {
+  padding:12px 0; border-bottom:1px solid var(--border);
+  display:flex; flex-direction:column; gap:8px;
+}
+.equip-item:last-child { border-bottom:none; }
+
+.equip-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.equip-name { font-size:.88rem; font-weight:600; color:var(--text); }
+
+.equip-model input {
+  width:100%; padding:8px 11px;
+  border:1.5px solid var(--border); border-radius:var(--r);
+  font-family:'Inter',sans-serif; font-size:.84rem;
+  color:var(--text); background:var(--surf);
+}
+.equip-model input:focus { outline:none; border-color:var(--green); }
+
+.equip-row2 { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.equip-row2 .ep { flex:1; }
+
+/* UPLOAD */
+.upload-zone {
+  border:2px dashed var(--border); border-radius:var(--r);
+  padding:18px 14px; text-align:center; cursor:pointer;
+  transition:all .2s; background:var(--surf);
+}
+.upload-zone:hover { border-color:var(--green); background:var(--glight); }
+.upload-zone input { display:none; }
+.upload-zone .uico { font-size:1.4rem; margin-bottom:3px; }
+.upload-zone .utxt { font-size:.82rem; color:var(--muted); }
+.upload-zone .utxt strong { color:var(--green); }
+
+.prev-grid { display:flex; flex-wrap:wrap; gap:7px; margin-top:8px; }
+.prev-grid img {
+  width:68px; height:68px; object-fit:cover;
+  border-radius:var(--r); border:2px solid var(--border);
+}
+
+/* AVISO */
+.aviso {
+  background:var(--warn-bg); border:1.5px solid var(--warn-br);
+  border-radius:var(--r); padding:13px 15px;
+  display:flex; gap:10px; align-items:flex-start; margin-top:14px;
+}
+.aviso-ico { font-size:1.2rem; flex-shrink:0; }
+.aviso-txt { font-size:.82rem; color:var(--warn-tx); line-height:1.55; }
+.aviso-txt strong { display:block; font-size:.86rem; margin-bottom:2px; }
+
+/* SUBMIT */
+.submit-btn {
+  width:100%; padding:15px;
+  background:linear-gradient(135deg, #1c4a2e, #2a6140);
+  color:#fff; border:none; border-radius:var(--r);
+  font-family:'Inter',sans-serif; font-size:.96rem; font-weight:600;
+  cursor:pointer; margin-top:18px; transition:all .2s;
+  box-shadow:0 4px 14px rgba(42,97,64,.28);
+}
+.submit-btn:hover { background:linear-gradient(135deg, #163824, #1c4a2e); transform:translateY(-1px); }
+.submit-btn:active { transform:scale(.99); }
+.submit-btn:disabled { background:#a0b8a7; box-shadow:none; cursor:not-allowed; transform:none; }
+
+/* TOAST */
+.toast {
+  position:fixed; bottom:24px; left:50%;
+  transform:translateX(-50%) translateY(120px);
+  background:var(--green); color:#fff;
+  padding:12px 24px; border-radius:40px;
+  font-size:.87rem; font-weight:500;
+  transition:transform .35s cubic-bezier(.34,1.56,.64,1);
+  z-index:999; white-space:nowrap;
+  box-shadow:0 5px 20px rgba(0,0,0,.18);
+}
+.toast.show { transform:translateX(-50%) translateY(0); }
+.toast.error { background:var(--danger); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="h-ico">🏠</div>
+    <h1>Vistoria de Imóvel</h1>
+    <p>Preencha todos os campos e envie ao finalizar</p>
+    <div class="prog-wrap">
+      <div class="prog-bar"><div class="prog-fill" id="pFill"></div></div>
+      <div class="prog-lbl" id="pLbl">0% preenchido</div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+<form id="form">
+
+  <!-- 1 -->
+  <div class="card">
+    <div class="card-head"><div class="card-num">1</div><h2>Dados da Vistoria</h2></div>
+    <div class="card-body">
+      <div class="g2">
+        <div class="field"><label>Data <span class="req">*</span></label><input type="date" id="data" required></div>
+        <div class="field"><label>Vistoriador <span class="req">*</span></label><input type="text" id="vistoriador" placeholder="Nome completo" required></div>
+      </div>
+      <div class="field">
+        <label>Tipo</label>
+        <div class="pills">
+          <input type="radio" name="tipo" id="t1" value="Entrada"><label for="t1">Entrada</label>
+          <input type="radio" name="tipo" id="t2" value="Saída"><label for="t2">Saída</label>
+          <input type="radio" name="tipo" id="t3" value="Periódica"><label for="t3">Periódica</label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2 -->
+  <div class="card">
+    <div class="card-head"><div class="card-num">2</div><h2>Dados do Imóvel</h2></div>
+    <div class="card-body">
+      <div class="field"><label>Endereço <span class="req">*</span></label><input type="text" id="endereco" placeholder="Rua, número, bairro" required></div>
+      <div class="g2">
+        <div class="field"><label>Complemento</label><input type="text" id="complemento" placeholder="Apto, bloco..."></div>
+        <div class="field"><label>Cidade / Estado <span class="req">*</span></label><input type="text" id="cidade" placeholder="Natal / RN" required></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3 -->
+  <div class="card">
+    <div class="card-head"><div class="card-num">3</div><h2>Proprietário e Inquilino</h2></div>
+    <div class="card-body">
+      <div class="g2">
+        <div class="field"><label>Proprietário <span class="req">*</span></label><input type="text" id="proprietario" placeholder="Nome completo" required></div>
+        <div class="field"><label>Telefone</label><input type="tel" id="telP" placeholder="(84) 99999-9999"></div>
+      </div>
+      <div class="g2">
+        <div class="field"><label>Inquilino <span class="req">*</span></label><input type="text" id="inquilino" placeholder="Nome completo" required></div>
+        <div class="field"><label>Telefone</label><input type="tel" id="telI" placeholder="(84) 99999-9999"></div>
+      </div>
+      <div class="field">
+        <label>Inquilino presente?</label>
+        <div class="pills">
+          <input type="radio" name="presenca" id="pr1" value="Sim"><label for="pr1">Sim</label>
+          <input type="radio" name="presenca" id="pr2" value="Não"><label for="pr2">Não</label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4 CÔMODOS -->
+  <div class="card">
+    <div class="card-head"><div class="card-num">4</div><h2>Condições por Cômodo</h2></div>
+    <div class="card-body">
+
+      <div class="cfixed">
+        <div class="ctitle">Sala</div>
+        <div class="cinner" id="sala-in"></div>
+      </div>
+
+      <div class="cfixed">
+        <div class="ctitle">Cozinha</div>
+        <div class="cinner" id="coz-in"></div>
+      </div>
+
+      <div class="cfixed">
+        <div class="ctitle">Área de Serviço</div>
+        <div class="cinner" id="serv-in"></div>
+      </div>
+
+      <hr class="div">
+
+      <div>
+        <div class="glabel">Quartos</div>
+        <div class="comodo-list" id="list-quarto"></div>
+        <button type="button" class="btn-add" onclick="addC('quarto')">＋ Adicionar Quarto</button>
+      </div>
+
+      <div>
+        <div class="glabel">Banheiros</div>
+        <div class="comodo-list" id="list-banheiro"></div>
+        <button type="button" class="btn-add" onclick="addC('banheiro')">＋ Adicionar Banheiro</button>
+      </div>
+
+      <div>
+        <div class="glabel">Garagem / Vagas</div>
+        <div class="comodo-list" id="list-garagem"></div>
+        <button type="button" class="btn-add" onclick="addC('garagem')">＋ Adicionar Garagem</button>
+      </div>
+
+      <div>
+        <div class="glabel">Área Externa</div>
+        <div class="comodo-list" id="list-externa"></div>
+        <button type="button" class="btn-add" onclick="addC('externa')">＋ Adicionar Área Externa</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 5 MÓVEIS -->
+  <div class="card">
+    <div class="card-head"><div class="card-num">5</div><h2>Móveis e Equipamentos</h2></div>
+    <div class="card-body">
+      <div id="equip-list"></div>
+      <div class="field">
+        <label>Outros itens não listados</label>
+        <textarea id="outros_moveis" placeholder="Ex: rack de TV (Bom), estante de madeira (Regular), espelho grande (Ótimo)..."></textarea>
+      </div>
+      <div class="field"><label>Observações gerais sobre móveis</label><textarea id="obs_moveis" placeholder="Ex: geladeira com amassado na lateral..."></textarea></div>
+      <div class="field">
+        <label>Fotos dos móveis / equipamentos</label>
+        <div class="upload-zone" onclick="document.getElementById('ft_moveis').click()">
+          <input type="file" id="ft_moveis" multiple accept="image/*" onchange="showPrev(this,'pv_moveis')">
+          <div class="uico">📷</div>
+          <div class="utxt"><strong>Toque para adicionar fotos</strong></div>
+        </div>
+        <div class="prev-grid" id="pv_moveis"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6 INSTALAÇÕES -->
+  <div class="card">
+    <div class="card-head"><div class="card-num">6</div><h2>Instalações</h2></div>
+    <div class="card-body">
+      <div class="g2">
+        <div class="field"><label>Chaves Entregues</label><input type="text" id="chaves" placeholder="Ex: 2 portão, 1 porta"></div>
+        <div class="field">
+          <label>Fechaduras</label>
+          <div class="ep">
+            <input type="radio" name="fech" id="fe1" value="Ótimo"><label for="fe1">Ótimo</label>
+            <input type="radio" name="fech" id="fe2" value="Bom"><label for="fe2">Bom</label>
+            <input type="radio" name="fech" id="fe3" value="Regular"><label for="fe3">Regular</label>
+            <input type="radio" name="fech" id="fe4" value="Ruim"><label for="fe4">Ruim</label>
+          </div>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="field">
+          <label>Problemas elétricos?</label>
+          <div class="pills">
+            <input type="radio" name="elet" id="el1" value="Sim"><label for="el1">Sim</label>
+            <input type="radio" name="elet" id="el2" value="Não"><label for="el2">Não</label>
+          </div>
+        </div>
+        <div class="field">
+          <label>Problemas hidráulicos?</label>
+          <div class="pills">
+            <input type="radio" name="hidr" id="hi1" value="Sim"><label for="hi1">Sim</label>
+            <input type="radio" name="hidr" id="hi2" value="Não"><label for="hi2">Não</label>
+          </div>
+        </div>
+      </div>
+      <div class="field"><label>Detalhamento</label><textarea id="problemas" placeholder="Descreva os problemas encontrados..."></textarea></div>
+    </div>
+  </div>
+
+  <!-- 7 OBSERVAÇÕES -->
+  <div class="card">
+    <div class="card-head"><div class="card-num">7</div><h2>Observações e Fotos</h2></div>
+    <div class="card-body">
+      <div class="field"><label>Observações gerais</label><textarea id="obs" placeholder="Informações relevantes não cobertas acima..." style="min-height:80px"></textarea></div>
+      <div class="field">
+        <label>Fotos adicionais</label>
+        <div class="upload-zone" onclick="document.getElementById('ft_extra').click()">
+          <input type="file" id="ft_extra" multiple accept="image/*" onchange="showPrev(this,'pv_extra')">
+          <div class="uico">📎</div>
+          <div class="utxt"><strong>Toque para adicionar fotos</strong><br>Danos ou detalhes extras</div>
+        </div>
+        <div class="prev-grid" id="pv_extra"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="aviso">
+    <div class="aviso-ico">⚠️</div>
+    <div class="aviso-txt">
+      <strong>Prazo de Contestação: 5 dias úteis</strong>
+      O inquilino tem 5 dias úteis após a assinatura para contestar formalmente qualquer item. Após esse prazo o laudo é considerado aceito. (Lei nº 8.245/1991)
+    </div>
+  </div>
+
+  <button type="submit" class="submit-btn" id="submitBtn">Enviar Vistoria</button>
+
+</form>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+const SVC = 'service_mdld6sj';
+const TPL = 'template_y8gp2nq';
+const KEY = 'nosbjQP4jOKGkspzn';
+emailjs.init(KEY);
+
+// ────────────────────────────────────────────────────────
+// DEFINIÇÃO DOS CÔMODOS
+// tipo: 'est' = só estado | 'func' = func + estado | 'qtd' = quantidade + estado
+// ────────────────────────────────────────────────────────
+const ROOMS = {
+  sala: [
+    { grupo:'Estrutura',    itens:[
+      { n:'Piso',              t:'est'  },
+      { n:'Pintura / Paredes', t:'est'  },
+      { n:'Teto',              t:'est'  },
+    ]},
+    { grupo:'Aberturas',    itens:[
+      { n:'Janelas',           t:'qtd'  },
+      { n:'Porta',             t:'est'  },
+    ]},
+    { grupo:'Instalações',  itens:[
+      { n:'Tomadas',           t:'func' },
+      { n:'Iluminação',        t:'func' },
+    ]},
+  ],
+  cozinha: [
+    { grupo:'Estrutura',    itens:[
+      { n:'Piso',              t:'est'  },
+      { n:'Pintura / Azulejo', t:'est'  },
+      { n:'Teto',              t:'est'  },
+    ]},
+    { grupo:'Aberturas',    itens:[
+      { n:'Janelas',           t:'qtd'  },
+      { n:'Porta',             t:'est'  },
+    ]},
+    { grupo:'Equipamentos', itens:[
+      { n:'Pia / Cuba',        t:'est'  },
+      { n:'Torneira',          t:'func' },
+      { n:'Armários',          t:'est'  },
+    ]},
+    { grupo:'Instalações',  itens:[
+      { n:'Tomadas',           t:'func' },
+      { n:'Iluminação',        t:'func' },
+    ]},
+  ],
+  serv: [
+    { grupo:'Estrutura',    itens:[
+      { n:'Piso',              t:'est'  },
+      { n:'Pintura / Paredes', t:'est'  },
+    ]},
+    { grupo:'Aberturas',    itens:[
+      { n:'Janela',            t:'est'  },
+    ]},
+    { grupo:'Equipamentos', itens:[
+      { n:'Tanque',            t:'est'  },
+      { n:'Torneira',          t:'func' },
+      { n:'Ponto máquina',     t:'func' },
+    ]},
+    { grupo:'Instalações',  itens:[
+      { n:'Iluminação',        t:'func' },
+    ]},
+  ],
+  quarto: [
+    { grupo:'Estrutura',    itens:[
+      { n:'Piso',              t:'est'  },
+      { n:'Pintura / Paredes', t:'est'  },
+      { n:'Teto',              t:'est'  },
+    ]},
+    { grupo:'Aberturas',    itens:[
+      { n:'Janelas',           t:'qtd'  },
+      { n:'Porta',             t:'est'  },
+    ]},
+    { grupo:'Acabamentos',  itens:[
+      { n:'Armário embutido',  t:'est'  },
+    ]},
+    { grupo:'Instalações',  itens:[
+      { n:'Tomadas',           t:'func' },
+      { n:'Iluminação',        t:'func' },
+    ]},
+  ],
+  banheiro: [
+    { grupo:'Estrutura',    itens:[
+      { n:'Piso',              t:'est'  },
+      { n:'Pintura / Azulejo', t:'est'  },
+      { n:'Teto',              t:'est'  },
+    ]},
+    { grupo:'Aberturas',    itens:[
+      { n:'Porta',             t:'est'  },
+    ]},
+    { grupo:'Louças e Metais', itens:[
+      { n:'Vaso sanitário',    t:'func' },
+      { n:'Pia / Cuba',        t:'est'  },
+      { n:'Torneira',          t:'func' },
+      { n:'Chuveiro',          t:'func' },
+      { n:'Box / Banheira',    t:'est'  },
+      { n:'Espelho',           t:'est'  },
+    ]},
+    { grupo:'Instalações',  itens:[
+      { n:'Iluminação',        t:'func' },
+    ]},
+  ],
+  externa: [
+    { grupo:'Estrutura',    itens:[
+      { n:'Piso',              t:'est'  },
+      { n:'Pintura / Paredes', t:'est'  },
+      { n:'Cobertura / Teto',  t:'est'  },
+      { n:'Grade / Muro',      t:'est'  },
+    ]},
+    { grupo:'Instalações',  itens:[
+      { n:'Iluminação',        t:'func' },
+    ]},
+  ],
+};
+
+const EQUIPAMENTOS = [
+  'Geladeira','Fogão','Cooktop','Micro-ondas','Máquina de lavar',
+  'Ar-condicionado','Aquecedor / Chuveiro elétrico',
+  'Sofá','Mesa e cadeiras','Cama','Guarda-roupa','TV','Ventilador','Cortinas / Persianas',
+];
+
+const META = { quarto:'Quarto', banheiro:'Banheiro', garagem:'Garagem / Vaga', externa:'Área Externa' };
+const CNT  = { quarto:0, banheiro:0, garagem:0, externa:0 };
+
+let itemIdx = 0;
+
+// ── Builder de pills estado ──────────────────────────────────────
+function ep(name) {
+  const id = name.replace(/[^a-z0-9]/gi,'_');
+  return `<div class="ep">
+    <input type="radio" name="${id}" id="${id}1" value="Ótimo"><label for="${id}1">Ótimo</label>
+    <input type="radio" name="${id}" id="${id}2" value="Bom"><label for="${id}2">Bom</label>
+    <input type="radio" name="${id}" id="${id}3" value="Regular"><label for="${id}3">Regular</label>
+    <input type="radio" name="${id}" id="${id}4" value="Ruim"><label for="${id}4">Ruim</label>
+    <input type="radio" name="${id}" id="${id}5" value="N/A"><label for="${id}5">N/A</label>
+  </div>`;
+}
+
+function fb(name) {
+  const id = name.replace(/[^a-z0-9]/gi,'_');
+  return `<div class="func-badge">
+    <input type="radio" name="${id}_fn" id="${id}_fs" value="Sim"><label for="${id}_fs">Func. ✓</label>
+    <input type="radio" name="${id}_fn" id="${id}_fn2" value="Não"><label for="${id}_fn2">Func. ✗</label>
+  </div>`;
+}
+
+// ── Builder de cômodo ────────────────────────────────────────────
+function buildRoom(uid, tipo) {
+  const grupos = ROOMS[tipo] || [];
+  let html = '';
+
+  grupos.forEach(grupo => {
+    html += `<div class="grupo-sep">${grupo.grupo}</div>`;
+    grupo.itens.forEach(item => {
+      const base = `${uid}_${itemIdx++}`;
+      if (item.t === 'qtd') {
+        html += `<div class="item-row">
+          <div class="item-top">
+            <span class="item-name">${item.n}</span>
+            <div class="qtd-wrap">
+              <input type="number" id="${base}_qt" min="0" max="20" placeholder="0">
+              <span>unid.</span>
+            </div>
+          </div>
+          ${ep(base+'_es')}
+        </div>`;
+      } else if (item.t === 'func') {
+        html += `<div class="item-row">
+          <div class="item-top">
+            <span class="item-name">${item.n}</span>
+            ${fb(base)}
+          </div>
+          ${ep(base+'_es')}
+        </div>`;
+      } else {
+        html += `<div class="item-row">
+          <div class="item-top">
+            <span class="item-name">${item.n}</span>
+          </div>
+          ${ep(base+'_es')}
+        </div>`;
+      }
+    });
+  });
+
+  html += `
+    <div class="field" style="margin-top:10px">
+      <label>Observações</label>
+      <textarea id="${uid}_obs" placeholder="Detalhes adicionais se necessário..."></textarea>
+    </div>
+    <div class="field" style="margin-top:10px">
+      <label>Fotos</label>
+      <div class="upload-zone" onclick="document.getElementById('${uid}_ft').click()">
+        <input type="file" id="${uid}_ft" multiple accept="image/*" onchange="showPrev(this,'${uid}_pv')">
+        <div class="uico">📷</div>
+        <div class="utxt"><strong>Toque para adicionar fotos</strong></div>
+      </div>
+      <div class="prev-grid" id="${uid}_pv"></div>
+    </div>`;
+
+  return html;
+}
+
+function buildGaragem(uid) {
+  return `
+    <div class="item-row">
+      <div class="item-top"><span class="item-name">Número de vagas</span></div>
+      <div class="pills" style="margin-top:2px">
+        <input type="radio" name="${uid}_vg" id="${uid}_v1" value="1"><label for="${uid}_v1">1</label>
+        <input type="radio" name="${uid}_vg" id="${uid}_v2" value="2"><label for="${uid}_v2">2</label>
+        <input type="radio" name="${uid}_vg" id="${uid}_v3" value="3"><label for="${uid}_v3">3</label>
+        <input type="radio" name="${uid}_vg" id="${uid}_v4" value="4+"><label for="${uid}_v4">4+</label>
+      </div>
+    </div>
+    <div class="field" style="margin-top:10px">
+      <label>Observações</label>
+      <textarea id="${uid}_obs" placeholder="Detalhes adicionais..."></textarea>
+    </div>`;
+}
+
+// ── Adiciona cômodo ──────────────────────────────────────────────
+function addC(tipo) {
+  CNT[tipo]++;
+  const n = CNT[tipo], uid = `${tipo}_${n}`;
+  const div = document.createElement('div');
+  div.className = 'cblock'; div.id = `blk-${uid}`;
+  const inner = tipo === 'garagem' ? buildGaragem(uid) : buildRoom(uid, tipo);
+  div.innerHTML = `
+    <div class="ctitle">
+      <span>${META[tipo]} ${n}</span>
+      <button type="button" class="btn-rm" onclick="rmC('${uid}')">✕ Remover</button>
+    </div>
+    <div class="cinner">${inner}</div>`;
+  document.getElementById(`list-${tipo}`).appendChild(div);
+  div.scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+
+function rmC(uid) { document.getElementById(`blk-${uid}`)?.remove(); }
+
+// Inicializa fixos
+['sala','coz','serv'].forEach(id => {
+  const mapa = { sala:'sala', coz:'cozinha', serv:'serv' };
+  document.getElementById(`${id}-in`).innerHTML = buildRoom(id, mapa[id]);
+});
+
+addC('quarto'); addC('banheiro');
+
+// ── Equipamentos ─────────────────────────────────────────────────
+const eList = document.getElementById('equip-list');
+EQUIPAMENTOS.forEach((eq, i) => {
+  const uid = `eq${i}`;
+  const div = document.createElement('div');
+  div.className = 'equip-item';
+  div.innerHTML = `
+    <div class="equip-top">
+      <div class="equip-name">${eq}</div>
+      ${fb(uid)}
+    </div>
+    <div class="equip-model"><input type="text" id="${uid}_md" placeholder="Modelo / marca (opcional)"></div>
+    <div class="equip-row2">${ep(uid+'_es')}</div>`;
+  eList.appendChild(div);
+});
+
+// ── Fotos ────────────────────────────────────────────────────────
+function showPrev(input, id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.innerHTML = '';
+  Array.from(input.files).forEach(f => {
+    const r = new FileReader();
+    r.onload = e => { const img = document.createElement('img'); img.src = e.target.result; el.appendChild(img); };
+    r.readAsDataURL(f);
+  });
+}
+
+// ── Progresso ────────────────────────────────────────────────────
+function updProg() {
+  const req = document.querySelectorAll('[required]');
+  let ok = 0; req.forEach(el => { if (el.value.trim()) ok++; });
+  const pct = Math.round((ok / req.length) * 100);
+  document.getElementById('pFill').style.width = pct + '%';
+  document.getElementById('pLbl').textContent = `${pct}% preenchido`;
+}
+document.addEventListener('input', updProg);
+document.addEventListener('change', updProg);
+
+function toast(msg, err=false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast' + (err?' error':'');
+  t.classList.add('show'); setTimeout(()=>t.classList.remove('show'), 4000);
+}
+
+function radio(name) {
+  const n = name.replace(/[^a-z0-9]/gi,'_');
+  return document.querySelector(`input[name="${n}"]:checked`)?.value || '-';
+}
+
+// ── Coleta ───────────────────────────────────────────────────────
+function coletarRoom(uid, tipo) {
+  const grupos = ROOMS[tipo] || [];
+  const linhas = [];
+  grupos.forEach(g => {
+    g.itens.forEach(item => {
+      const base = `${uid}_`;
+      // find radio by iterating all checked in block
+    });
+  });
+  const obs = document.getElementById(`${uid}_obs`)?.value || '-';
+
+  // simpler: collect all radio groups inside the block
+  const blk = document.getElementById(`blk-${uid}`) ||
+              document.getElementById(`${uid}-in`)?.parentElement;
+  if (!blk) return obs;
+
+  const radios = blk.querySelectorAll('input[type="radio"]:checked');
+  const parts = Array.from(radios).map(r => `${r.name.replace(/_/g,' ')}: ${r.value}`);
+  return parts.join(' | ') + ` | Obs: ${obs}`;
+}
+
+function coletarFixo(uid, tipo) {
+  const el = document.getElementById(`${uid}-in`);
+  if (!el) return '-';
+  const radios = el.querySelectorAll('input[type="radio"]:checked');
+  const parts = Array.from(radios).map(r => `${r.name}: ${r.value}`);
+  const obs = document.getElementById(`${uid}_obs`)?.value || '-';
+  return parts.join(' | ') + ` | Obs: ${obs}`;
+}
+
+function coletarDin(tipo) {
+  const blks = document.querySelectorAll(`[id^="blk-${tipo}_"]`);
+  if (!blks.length) return 'Nenhum';
+  return Array.from(blks).map((b, i) => {
+    const uid = b.id.replace('blk-','');
+    const radios = b.querySelectorAll('input[type="radio"]:checked');
+    const parts = Array.from(radios).map(r => `${r.name}: ${r.value}`);
+    const obs = document.getElementById(`${uid}_obs`)?.value || '-';
+    return `${META[tipo]} ${i+1}: ${parts.join(' | ')} | Obs: ${obs}`;
+  }).join('\n');
+}
+
+function coletarEquip() {
+  return EQUIPAMENTOS.map((eq, i) => {
+    const uid = `eq${i}`;
+    const md  = document.getElementById(`${uid}_md`)?.value || '-';
+    const es  = radio(`${uid}_es`);
+    const fn  = radio(`${uid}_fn`);
+    return `${eq} [${md}]: Estado: ${es} / Func: ${fn}`;
+  }).join('\n');
+}
+
+// ── Submit ───────────────────────────────────────────────────────
+document.getElementById('form').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true; btn.textContent = 'Enviando...';
+
+  const p = {
+    data_vistoria:    document.getElementById('data').value,
+    vistoriador:      document.getElementById('vistoriador').value,
+    tipo_vistoria:    radio('tipo'),
+    endereco:         document.getElementById('endereco').value,
+    complemento:      document.getElementById('complemento').value || '-',
+    cidade:           document.getElementById('cidade').value,
+    proprietario:     document.getElementById('proprietario').value,
+    tel_proprietario: document.getElementById('telP').value || '-',
+    inquilino:        document.getElementById('inquilino').value,
+    tel_inquilino:    document.getElementById('telI').value || '-',
+    presenca:         radio('presenca'),
+    sala:             coletarFixo('sala','sala'),
+    cozinha:          coletarFixo('coz','cozinha'),
+    area_servico:     coletarFixo('serv','serv'),
+    quartos:          coletarDin('quarto'),
+    banheiros:        coletarDin('banheiro'),
+    garagens:         coletarDin('garagem'),
+    areas_externas:   coletarDin('externa'),
+    moveis:           coletarEquip(),
+    obs_moveis:       document.getElementById('obs_moveis').value || '-',
+    chaves:           document.getElementById('chaves').value || '-',
+    fechaduras:       radio('fech'),
+    eletrico:         radio('elet'),
+    hidraulico:       radio('hidr'),
+    problemas:        document.getElementById('problemas').value || '-',
+    obs_gerais:       document.getElementById('obs').value || '-',
+  };
+
+  try {
+    await emailjs.send(SVC, TPL, p);
+    toast('✅ Vistoria enviada com sucesso!');
+    btn.textContent = '✓ Enviado com sucesso';
+    btn.style.background = 'linear-gradient(135deg,#1a6b3e,#27ae60)';
+  } catch(err) {
+    console.error(err);
+    toast('Erro ao enviar. Verifique o EmailJS.', true);
+    btn.disabled = false;
+    btn.textContent = 'Enviar Vistoria';
+  }
+});
+</script>
+</body>
+</html>
